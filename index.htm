@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宠物用品商城</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+    <div class="topbar">
+        <div class="brand">萌宠好物<small>PET SUPPLY SHOP</small></div>
+        <div class="top-note">限时时间优惠｜末位8：09‑12点减5元，19‑22点减4元</div>
+        <a href="#cart" class="cart-link">🛒 购物车</a>
+    </div>
+
+    <div class="hero">
+        <div>
+            <div class="eyebrow">线上宠物用品商城</div>
+            <h1>给毛孩子贴心好物</h1>
+            <div class="hero-text">精选猫粮狗粮、零食玩具，限时时段立享时间优惠，快速配送到家。</div>
+            <a href="#goods" class="hero-link">去选购商品</a>
+        </div>
+        <div class="hero-icon">🐾</div>
+    </div>
+
+    <div class="clock-order-grid">
+        <div class="panel">
+            <h2>🕒 当前本地时间</h2>
+            <div class="clock">
+                <div class="num n12">12</div>
+                <div class="num n1">1</div>
+                <div class="num n2">2</div>
+                <div class="num n3">3</div>
+                <div class="num n4">4</div>
+                <div class="num n5">5</div>
+                <div class="num n6">6</div>
+                <div class="num n7">7</div>
+                <div class="num n8">8</div>
+                <div class="num n9">9</div>
+                <div class="num n10">10</div>
+                <div class="num n11">11</div>
+                <div class="hand hour" id="hourHand"></div>
+                <div class="hand minute" id="minuteHand"></div>
+                <div class="hand second" id="secondHand"></div>
+                <div class="pin"></div>
+            </div>
+            <div class="digital" id="digitalTime">00:00:00</div>
+            <div class="date" id="dateStr">2026‑01‑01</div>
+            <div class="time-rule" id="timeTip">时间优惠提示</div>
+        </div>
+
+        <div class="panel" id="cart">
+            <h2>🛒 购物车结算</h2>
+            <div class="cart-items" id="cartBox">
+                <p>购物车为空，请添加商品</p>
+            </div>
+            <div class="summary">
+                <div>
+                    <p>商品总额</p>
+                    <b id="sumTotal">¥0.00</b>
+                </div>
+                <div>
+                    <p>配送费</p>
+                    <b id="deliverFee">¥0.00</b>
+                </div>
+                <div>
+                    <p>金额优惠</p>
+                    <b id="moneyDiscount">¥0.00</b>
+                </div>
+                <div>
+                    <p>⏰时间优惠</p>
+                    <b id="timeDiscount">¥0.00</b>
+                </div>
+                <div class="pay-total">
+                    <p>应付合计</p>
+                    <b id="payTotal">¥0.00</b>
+                </div>
+            </div>
+            <button class="checkout-btn">提交订单</button>
+            <div class="message" id="msg"></div>
+        </div>
+    </div>
+
+    <div class="goods-heading" id="goods">
+        <div>
+            <h2>全部商品</h2>
+            <p>点击加入购物车添加，点击移除减少数量</p>
+        </div>
+    </div>
+    <div class="goods-grid" id="goodsWrap">
+        <!--js渲染商品-->
+    </div>
+
+    <div class="rules">
+        <div class="rules-grid">
+            <div>
+                <b>时段优惠（学号末位8）</b>
+                <p>09:00‑12:00 减5元<br>19:00‑22:00 减4元</p>
+            </div>
+            <div>
+                <b>金额规则</b>
+                <p>&lt;59元无配送；59‑98元+6配送；≥99减10免配送</p>
+            </div>
+            <div>
+                <b>计算公式</b>
+                <p>应付=总额+配送‑金额优惠‑时间优惠</p>
+            </div>
+        </div>
+        <p class="note">本页面为课程模拟作业，非真实商城。时间读取本机系统时间。</p>
+    </div>
+    <div class="footer">第4次上机作业｜个性化线上商城与购物车结算</div>
+</div>
+
+<script>
+// ==========1.商品数据 宠物用品3件==========
+const goodsList = [
+    {id:1,name:"全价成犬狗粮",desc:"均衡营养，狗狗主粮",price:89,icon:"🐶"},
+    {id:2,name:"猫用逗猫棒套装",desc:"猫咪互动玩具三件套",price:32,icon:"🐱"},
+    {id:3,name:"宠物羊乳零食罐头",desc:"猫狗通用湿粮罐头",price:45,icon:"🥣"}
+];
+//购物车数组
+let cartArr = [];
+
+//渲染商品列表
+const goodsWrap = document.getElementById("goodsWrap");
+function renderGoods(){
+    goodsWrap.innerHTML = "";
+    goodsList.forEach(g=>{
+        const card = document.createElement("div");
+        card.className = "goods-card";
+        card.innerHTML = `
+        <div class="goods-picture"><i>新品</i>${g.icon}</div>
+        <h3>${g.name}</h3>
+        <p class="goods-desc">${g.desc}</p>
+        <div class="goods-price">¥${g.price.toFixed(2)}</div>
+        <input type="button" value="加入购物车" data-id="${g.id}">
+        `;
+        goodsWrap.appendChild(card);
+    })
+    //绑定加入购物车点击
+    document.querySelectorAll(".goods-card input").forEach(btn=>{
+        btn.onclick = function(){
+            const gid = Number(this.dataset.id);
+            addCart(gid);
+        }
+    })
+}
+
+//加入购物车
+function addCart(goodsId){
+    const findIdx = cartArr.findIndex(item=>item.id===goodsId);
+    if(findIdx>=0){
+        cartArr[findIdx].count +=1;
+    }else{
+        cartArr.push({id:goodsId,count:1});
+    }
+    renderCart();
+}
+//移除商品
+function removeCart(goodsId){
+    const findIdx = cartArr.findIndex(item=>item.id===goodsId);
+    if(findIdx>=0){
+        cartArr[findIdx].count -=1;
+        if(cartArr[findIdx].count<=0){
+            cartArr.splice(findIdx,1);
+        }
+    }
+    renderCart();
+}
+
+//渲染购物车
+const cartBox = document.getElementById("cartBox");
+function renderCart(){
+    if(cartArr.length===0){
+        cartBox.innerHTML = `<p>购物车为空，请添加商品</p>`;
+    }else{
+        cartBox.innerHTML = "";
+        cartArr.forEach(cartItem=>{
+            const gInfo = goodsList.find(g=>g.id===cartItem.id);
+            const row = document.createElement("div");
+            row.className = "cart-row";
+            row.innerHTML =`
+                <p>${gInfo.name}</p>
+                <p>×${cartItem.count}</p>
+                <div>
+                    <b>¥${(gInfo.price*cartItem.count).toFixed(2)}</b>
+                    <input type="button" value="移除" data-id="${cartItem.id}">
+                </div>
+            `;
+            cartBox.appendChild(row);
+        })
+        //移除按钮事件
+        cartBox.querySelectorAll("input").forEach(btn=>{
+            btn.onclick = function(){
+                const gid = Number(this.dataset.id);
+                removeCart(gid);
+            }
+        })
+    }
+    calcAll();
+}
+
+// ==========2.计算全部金额与优惠==========
+const sumTotalEl = document.getElementById("sumTotal");
+const deliverFeeEl = document.getElementById("deliverFee");
+const moneyDiscountEl = document.getElementById("moneyDiscount");
+const timeDiscountEl = document.getElementById("timeDiscount");
+const payTotalEl = document.getElementById("payTotal");
+const msgEl = document.getElementById("msg");
+
+function calcAll(){
+    //1商品总额
+    let total = 0;
+    cartArr.forEach(c=>{
+        const g = goodsList.find(x=>x.id===c.id);
+        total += g.price * c.count;
+    })
+
+    //2配送费、金额优惠
+    let deliverFee = 0;
+    let moneyDiscount = 0;
+    if(total >=59 && total <99){
+        deliverFee =6;
+    }else if(total >=99){
+        moneyDiscount =10;
+        deliverFee =0;
+    }else{
+        deliverFee =0;
+    }
+
+    //3时间优惠 学号末位8规则：09‑12减5；19‑22减4
+    let timeDiscount =0;
+    const now = new Date();
+    const h = now.getHours();
+    const m = now.getMinutes();
+    const totalMin = h*60 + m;
+    //09:00=540分，12:00=720分；19:00=1140；22:00=1320
+    if( totalMin >= 9*60 && totalMin <=12*60 ){
+        timeDiscount =5;
+    }else if( totalMin >=19*60 && totalMin <=22*60 ){
+        timeDiscount =4;
+    }
+
+    //最终应付，不能小于0
+    let pay = total + deliverFee - moneyDiscount - timeDiscount;
+    if(pay<0) pay =0;
+
+    //页面赋值
+    sumTotalEl.innerText = `¥${total.toFixed(2)}`;
+    deliverFeeEl.innerText = `¥${deliverFee.toFixed(2)}`;
+    moneyDiscountEl.innerText = `¥${moneyDiscount.toFixed(2)}`;
+    timeDiscountEl.innerText = `¥${timeDiscount.toFixed(2)}`;
+    payTotalEl.innerText = `¥${pay.toFixed(2)}`;
+
+    //提示
+    if(timeDiscount>0){
+        msgEl.innerText = `🎉正在享受时段时间优惠-${timeDiscount}元！`;
+    }else{
+        msgEl.innerText = "当前不在优惠时间段";
+    }
+}
+
+// ==========3.模拟时钟 Date对象 setInterval==========
+const hourHand = document.getElementById("hourHand");
+const minuteHand = document.getElementById("minuteHand");
+const secondHand = document.getElementById("secondHand");
+const digitalTimeEl = document.getElementById("digitalTime");
+const dateStrEl = document.getElementById("dateStr");
+const timeTipEl = document.getElementById("timeTip");
+
+function clockTick(){
+    const d = new Date();
+    const h = d.getHours();
+    const m = d.getMinutes();
+    const s = d.getSeconds();
+
+    //指针角度
+    const secDeg = s * 6;
+    const minDeg = m*6 + s*0.1;
+    const houDeg = (h%12)*30 + m*0.5;
+    secondHand.style.transform = `translateX(-50%) rotate(${secDeg}deg)`;
+    minuteHand.style.transform = `translateX(-50%) rotate(${minDeg}deg)`;
+    hourHand.style.transform = `translateX(-50%) rotate(${houDeg}deg)`;
+
+    //数字时间
+    const hh = String(h).padStart(2,"0");
+    const mm = String(m).padStart(2,"0");
+    const ss = String(s).padStart(2,"0");
+    digitalTimeEl.innerText = `${hh}:${mm}:${ss}`;
+
+    //日期
+    const y = d.getFullYear();
+    const mo = String(d.getMonth()+1).padStart(2,"0");
+    const da = String(d.getDate()).padStart(2,"0");
+    dateStrEl.innerText = `${y}-${mo}-${da}`;
+
+    //优惠提示文本
+    const totalMin = h*60 + m;
+    if( totalMin >= 9*60 && totalMin <=12*60 ){
+        timeTipEl.innerText = "⏰优惠时段：09‑12点，时间优惠‑5元";
+    }else if( totalMin >=19*60 && totalMin <=22*60 ){
+        timeTipEl.innerText = "⏰优惠时段：19‑22点，时间优惠‑4元";
+    }else{
+        timeTipEl.innerText = "⏰不在优惠时段｜优惠：0元";
+    }
+
+    calcAll();//每秒刷新价格判断时间优惠
+}
+
+//页面初始化
+window.onload = function(){
+    renderGoods();
+    clockTick();
+    setInterval(clockTick,1000);
+}
+</script>
+</body>
+</html>
